@@ -1,0 +1,41 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]: 批
+    - generic [ref=e4]:
+      - heading "作业智能批改系统" [level=1] [ref=e5]
+      - generic [ref=e6]: 按批次上传作业照片 · 每批一名同学一科作业 · 视觉大模型统一评分评语
+    - button "模型配置" [ref=e7] [cursor=pointer]
+  - generic [ref=e8]:
+    - generic [ref=e9]:
+      - heading "默认批改设置" [level=2] [ref=e10]
+      - generic [ref=e11]: 以下设置作为新批次的默认值，每个批次可单独修改覆盖
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - generic [ref=e14]: 学科
+          - textbox [ref=e15]: 数学
+        - generic [ref=e16]:
+          - generic [ref=e17]: 满分
+          - spinbutton [ref=e18]: "100"
+      - generic [ref=e19]: 额外批改要求（可选，对所有批次生效）
+      - textbox "例如：重点检查解题步骤是否完整，扣分点要写明" [ref=e20]
+      - heading "作业批次" [level=2] [ref=e21]
+      - generic [ref=e24] [cursor=pointer]:
+        - generic [ref=e25]: 添加新批次
+        - generic [ref=e26]:
+          - text: 点击选择或拖拽照片到此处，自动创建一个新批次
+          - text: 每批 = 一名同学的一科作业（可多张照片）
+      - generic [ref=e27]:
+        - button "+ 空白批次" [ref=e28] [cursor=pointer]
+        - button "+ 拍照建批次" [ref=e29] [cursor=pointer]
+      - button "开始批改" [disabled] [ref=e30]
+    - generic [ref=e31]:
+      - generic [ref=e32]:
+        - heading "批改结果" [level=2] [ref=e33]
+        - generic [ref=e35]:
+          - generic [ref=e36]: 批次 0
+          - generic [ref=e37]: 成功 0
+          - generic [ref=e38]: 失败 0
+          - generic [ref=e39]: 平均分 -
+      - generic [ref=e40]:
+        - text: 在左侧创建批次并添加照片后，点击「开始批改」。
+        - text: 每批将单独调用一次大模型，统一输出该批的评分与评语

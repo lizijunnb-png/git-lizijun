@@ -1,0 +1,90 @@
+[
+  {
+    "name": "qwen2.5-VL-32B",
+    "url": "http://192.168.2.44:8001",
+    "model": "/model",
+    "single": 3.8,
+    "rows": [
+      {
+        "workers": 1,
+        "wall": 0.0,
+        "toks": 600,
+        "throughput": 3.8,
+        "avg_lat": 19.6,
+        "max_lat": 19.6,
+        "eff": 1.0
+      },
+      {
+        "workers": 2,
+        "wall": 0.0,
+        "toks": 600,
+        "throughput": 7.6,
+        "avg_lat": 19.6,
+        "max_lat": 19.7,
+        "eff": 0.996
+      },
+      {
+        "workers": 4,
+        "wall": 0.0,
+        "toks": 602,
+        "throughput": 15.3,
+        "avg_lat": 19.7,
+        "max_lat": 19.8,
+        "eff": 0.998
+      },
+      {
+        "workers": 8,
+        "wall": 0.0,
+        "toks": 600,
+        "throughput": 30.2,
+        "avg_lat": 19.8,
+        "max_lat": 19.9,
+        "eff": 0.9840000000000001
+      }
+    ]
+  },
+  {
+    "name": "OmniEdu-9B",
+    "url": "http://192.168.2.44:8003",
+    "model": "omniedu-9b",
+    "single": 23.6,
+    "rows": [
+      {
+        "workers": 1,
+        "wall": 0.0,
+        "toks": 440,
+        "throughput": 23.6,
+        "avg_lat": 2.3,
+        "max_lat": 2.3,
+        "eff": 1.0
+      },
+      {
+        "workers": 2,
+        "wall": 0.0,
+        "toks": 446,
+        "throughput": 47.7,
+        "avg_lat": 2.3,
+        "max_lat": 2.5,
+        "eff": 1.011
+      },
+      {
+        "workers": 4,
+        "wall": 0.0,
+        "toks": 440,
+        "throughput": 93.2,
+        "avg_lat": 2.3,
+        "max_lat": 2.4,
+        "eff": 0.988
+      },
+      {
+        "workers": 8,
+        "wall": 0.0,
+        "toks": 440,
+        "throughput": 179.9,
+        "avg_lat": 2.4,
+        "max_lat": 2.4,
+        "eff": 0.953
+      }
+    ]
+  }
+]

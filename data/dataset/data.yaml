@@ -1,0 +1,6 @@
+path: E:/AI/homework-grader/data/dataset
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: problem

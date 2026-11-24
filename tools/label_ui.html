@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>题目框标注工具</title>
+<style>
+  :root {
+    --bg: #0B1120;
+    --panel: #1E293B;
+    --panel-2: #16213A;
+    --border: #2A3A52;
+    --accent: #06B6D4;
+    --accent-dim: #0E7490;
+    --sel: #F59E0B;
+    --text: #E2E8F0;
+    --text-dim: #8FA3BF;
+    --ok: #10B981;
+    --danger: #EF4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 13px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  header {
+    height: 52px; flex: 0 0 52px; display: flex; align-items: center; gap: 14px;
+    padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  header .brand { font-weight: 700; font-size: 14px; letter-spacing: .5px; }
+  header .brand span { color: var(--accent); }
+  .stat { color: var(--text-dim); font-size: 12px; }
+  .stat b { color: var(--text); font-weight: 600; }
+  .spacer { flex: 1; }
+
+  button {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+    font-family: inherit; transition: .15s; white-space: nowrap;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #04212B; border-color: var(--accent); font-weight: 700; }
+  button.primary:hover:not(:disabled) { background: #22D3EE; color: #04212B; }
+  button.ghost { background: transparent; }
+
+  main { flex: 1; display: flex; min-height: 0; }
+
+  /* 左侧文件列表 */
+  #files {
+    width: 210px; flex: 0 0 210px; background: var(--panel-2);
+    border-right: 1px solid var(--border); overflow-y: auto;
+  }
+  #files .fhead {
+    padding: 9px 12px; font-size: 11px; color: var(--text-dim);
+    border-bottom: 1px solid var(--border); position: sticky; top: 0;
+    background: var(--panel-2); z-index: 2; letter-spacing: .5px;
+  }
+  .fitem {
+    padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent;
+    display: flex; align-items: center; gap: 8px; font-size: 12px;
+  }
+  .fitem:hover { background: #1B2740; }
+  .fitem.active { background: #1B2E45; border-left-color: var(--accent); }
+  .fitem .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; background: #475569; }
+  .fitem.done .dot { background: var(--ok); }
+  .fitem .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .fitem .cnt { color: var(--text-dim); font-size: 11px; flex: 0 0 auto; }
+
+  /* 中间画布 */
+  #stage { flex: 1; position: relative; min-width: 0; background: #070C16; }
+  #cv { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #hint {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    color: var(--text-dim); font-size: 13px; text-align: center; line-height: 2;
+    pointer-events: none;
+  }
+  #zoombar {
+    position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px;
+    background: rgba(30, 41, 59, .92); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font-size: 11px; color: var(--text-dim);
+    align-items: center;
+  }
+  #zoombar button { padding: 2px 7px; font-size: 11px; }
+
+  /* 右侧框列表 */
+  #side {
+    width: 260px; flex: 0 0 260px; background: var(--panel-2);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+  }
+  #side .shead {
+    padding: 9px 12px; font-size: 11px; color: var(--text-dim);
+    border-bottom: 1px solid var(--border); letter-spacing: .5px;
+    display: flex; justify-content: space-between;
+  }
+  #boxlist { overflow-y: auto; flex: 1; }
+  .bitem {
+    padding: 7px 12px; display: flex; align-items: center; gap: 8px;
+    cursor: pointer; border-bottom: 1px solid rgba(42, 58, 82, .5); font-size: 12px;
+  }
+  .bitem:hover { background: #1B2740; }
+  .bitem.active { background: #2A2410; }
+  .bitem .no {
+    width: 20px; height: 20px; border-radius: 4px; background: #334155; color: #CBD5E1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex: 0 0 20px;
+  }
+  .bitem.active .no { background: var(--sel); color: #1A1200; }
+  .bitem .dim { color: var(--text-dim); font-size: 11px; flex: 1; }
+  .bitem .del {
+    color: var(--text-dim); padding: 0 3px; border: none; background: none;
+    font-size: 14px; line-height: 1; cursor: pointer;
+  }
+  .bitem .del:hover { color: var(--danger); }
+
+  #keys {
+    border-top: 1px solid var(--border); padding: 10px 12px;
+    font-size: 11px; color: var(--text-dim); line-height: 1.9;
+  }
+  #keys b { color: var(--text); font-weight: 600; }
+  #keys kbd {
+    background: #0F1729; border: 1px solid var(--border); border-radius: 3px;
+    padding: 0 4px; font-family: Consolas, monospace; font-size: 10px; color: #CBD5E1;
+  }
+  #keys .tip {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+    color: #F59E0B; line-height: 1.7;
+  }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: var(--panel); border: 1px solid var(--accent); color: var(--text);
+    padding: 8px 18px; border-radius: 6px; font-size: 12px; opacity: 0;
+    transition: .25s; pointer-events: none; z-index: 99;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { border-color: var(--danger); }
+
+  .savestate { font-size: 11px; color: var(--text-dim); min-width: 54px; text-align: right; }
+  .savestate.dirty { color: var(--sel); }
+  .savestate.saved { color: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">题目框<span>标注工具</span></div>
+  <div class="stat">进度 <b id="s-progress">0 / 0</b></div>
+  <div class="stat">当前框数 <b id="s-count">0</b></div>
+  <div class="spacer"></div>
+  <span class="savestate" id="s-save">已保存</span>
+  <button id="btn-rotate" title="原图顺时针旋转90°并同步已有框">旋转 90°</button>
+  <button id="btn-prelabel" title="用现有 OCR 结果生成初始框，再手动修正">OCR 预标注本张</button>
+  <button id="btn-model-prelabel" title="用训练好的检测模型生成初始框（更贴合题目区域，需 models/problem_det.onnx）">模型预标注本张</button>
+  <button id="btn-prelabel-all" title="对未标注的图片批量生成初始框（OCR）">批量预标注</button>
+  <button id="btn-model-prelabel-all" title="对未标注的图片用检测模型批量预标注">批量模型预标注</button>
+  <button id="btn-export" class="primary">导出数据集</button>
+</header>
+
+<main>
+  <aside id="files">
+    <div class="fhead">图片（点击切换）</div>
+    <div id="filelist"></div>
+  </aside>
+
+  <section id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hint">拖拽空白处画一个题目框<br />滚轮缩放 · 空格拖动平移</div>
+    <div id="zoombar">
+      <button id="btn-fit">适应</button>
+      <button id="btn-zoom-out">-</button>
+      <span id="zoom-val">100%</span>
+      <button id="btn-zoom-in">+</button>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div class="shead"><span>题目框</span><span id="s-boxhint">0 个</span></div>
+    <div id="boxlist"></div>
+    <div id="keys">
+      <div><b>画框</b> 空白处按住拖动</div>
+      <div><b>移动 / 缩放</b> 拖框内 / 拖角点</div>
+      <div><b>切图</b> <kbd>A</kbd> 上一张 <kbd>D</kbd> 下一张</div>
+      <div><b>删除</b> <kbd>Delete</kbd> · <b>复制</b> <kbd>Ctrl+D</kbd></div>
+      <div><b>微调</b> <kbd>方向键</kbd>（<kbd>Shift</kbd> 加速）</div>
+      <div><b>平移</b> 按住 <kbd>空格</kbd> 拖动 · <b>缩放</b> 滚轮</div>
+      <div><b>重置视图</b> <kbd>0</kbd> · <b>旋转</b> <kbd>R</kbd></div>
+      <div class="tip">跨页题：每页各画一框（第1页框前半段到页底，第2页框续段），系统会自动拼回同一题</div>
+    </div>
+  </aside>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const API = '';
+const state = {
+  images: [],
+  idx: -1,
+  boxes: [],
+  sel: -1,
+  scale: 1,
+  tx: 0,
+  ty: 0,
+  img: null,
+  drag: null,
+  dirty: false,
+  saveTimer: null,
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+
+/* ---------------- 提示 ---------------- */
+let toastTimer = null;
+function toast(msg, isErr = false) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 2200);
+}
+
+/* ---------------- 坐标换算 ---------------- */
+function toScreen(x, y) { return [x * state.scale + state.tx, y * state.scale + state.ty]; }
+function toImage(sx, sy) { return [(sx - state.tx) / state.scale, (sy - state.ty) / state.scale]; }
+
+/* ---------------- 画布尺寸 ---------------- */
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.round(r.width * dpr);
+  cv.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function fitView() {
+  if (!state.img) return;
+  const r = cv.getBoundingClientRect();
+  const iw = state.img.naturalWidth, ih = state.img.naturalHeight;
+  const s = Math.min(r.width / iw, r.height / ih) * 0.96;
+  state.scale = s;
+  state.tx = (r.width - iw * s) / 2;
+  state.ty = (r.height - ih * s) / 2;
+  updateZoomLabel();
+  draw();
+}
+
+function updateZoomLabel() {
+  $('zoom-val').textContent = Math.round(state.scale * 100) + '%';
+}
+
+/* ---------------- 绘制 ---------------- */
+const HANDLE = 7;   // 屏幕像素，命中半径
+const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+
+function handlePoints(b) {
+  const [x1, y1] = toScreen(b[0], b[1]);
+  const [x2, y2] = toScreen(b[2], b[3]);
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return {
+    nw: [x1, y1], n: [mx, y1], ne: [x2, y1], e: [x2, my],
+    se: [x2, y2], s: [mx, y2], sw: [x1, y2], w: [x1, my],
+  };
+}
+
+function draw() {
+  const r = cv.getBoundingClientRect();
+  ctx.clearRect(0, 0, r.width, r.height);
+
+  if (!state.img) return;
+
+  const [sx, sy] = toScreen(0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(state.img, sx, sy, state.img.naturalWidth * state.scale, state.img.naturalHeight * state.scale);
+
+  // 图像边界
+  ctx.strokeStyle = 'rgba(6,182,212,.25)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(sx, sy, state.img.naturalWidth * state.scale, state.img.naturalHeight * state.scale);
+
+  state.boxes.forEach((b, i) => {
+    const [x1, y1] = toScreen(b[0], b[1]);
+    const [x2, y2] = toScreen(b[2], b[3]);
+    const active = i === state.sel;
+    ctx.strokeStyle = active ? '#F59E0B' : '#06B6D4';
+    ctx.lineWidth = active ? 2.5 : 1.8;
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+    ctx.fillStyle = active ? 'rgba(245,158,11,.10)' : 'rgba(6,182,212,.06)';
+    ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+
+    // 序号徽标
+    const label = String(i + 1);
+    ctx.font = 'bold 11px Consolas, monospace';
+    const tw = ctx.measureText(label).width + 10;
+    ctx.fillStyle = active ? '#F59E0B' : '#06B6D4';
+    ctx.fillRect(x1, Math.max(y1 - 17, 0), tw, 16);
+    ctx.fillStyle = '#04121A';
+    ctx.fillText(label, x1 + 5, Math.max(y1 - 17, 0) + 12);
+
+    if (active) {
+      const hp = handlePoints(b);
+      HANDLES.forEach((k) => {
+        const [hx, hy] = hp[k];
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(hx - 3, hy - 3, 6, 6);
+        ctx.strokeStyle = '#1A1200';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(hx - 3, hy - 3, 6, 6);
+      });
+      // 尺寸提示
+      const w = Math.round(b[2] - b[0]), h = Math.round(b[3] - b[1]);
+      ctx.font = '11px Consolas, monospace';
+      const dim = w + ' x ' + h;
+      const dw = ctx.measureText(dim).width + 10;
+      ctx.fillStyle = 'rgba(245,158,11,.92)';
+      ctx.fillRect(x1, y2 + 2, dw, 15);
+      ctx.fillStyle = '#1A1200';
+      ctx.fillText(dim, x1 + 5, y2 + 13);
+    }
+  });
+
+  // 正在新建的框
+  if (state.drag && state.drag.mode === 'new') {
+    const b = state.drag.cur;
+    const [x1, y1] = toScreen(b[0], b[1]);
+    const [x2, y2] = toScreen(b[2], b[3]);
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    ctx.setLineDash([]);
+  }
+}
+
+/* ---------------- 命中测试 ---------------- */
+function hitTest(sx, sy) {
+  for (let i = state.boxes.length - 1; i >= 0; i--) {
+    const b = state.boxes[i];
+    const hp = handlePoints(b);
+    for (const k of HANDLES) {
+      const [hx, hy] = hp[k];
+      if (Math.abs(sx - hx) <= HANDLE && Math.abs(sy - hy) <= HANDLE) {
+        return { i, mode: 'resize', handle: k };
+      }
+    }
+    const [x1, y1] = toScreen(b[0], b[1]);
+    const [x2, y2] = toScreen(b[2], b[3]);
+    if (sx >= x1 && sx <= x2 && sy >= y1 && sy <= y2) return { i, mode: 'move' };
+  }
+  return null;
+}
+
+/* ---------------- 鼠标交互 ---------------- */
+let spaceDown = false;
+
+cv.addEventListener('mousedown', (e) => {
+  if (e.button === 1 || spaceDown) {
+    state.drag = { mode: 'pan', sx: e.offsetX, sy: e.offsetY, tx0: state.tx, ty0: state.ty };
+    cv.style.cursor = 'grabbing';
+    return;
+  }
+  if (e.button !== 0 || !state.img) return;
+
+  const hit = hitTest(e.offsetX, e.offsetY);
+  if (hit) {
+    state.sel = hit.i;
+    const b = state.boxes[hit.i].slice();
+    if (hit.mode === 'resize') {
+      state.drag = { mode: 'resize', handle: hit.handle, orig: b, sx: e.offsetX, sy: e.offsetY };
+    } else {
+      state.drag = { mode: 'move', orig: b, sx: e.offsetX, sy: e.offsetY };
+    }
+    renderBoxList();
+    draw();
+    return;
+  }
+
+  // 空白处：新建
+  const [ix, iy] = toImage(e.offsetX, e.offsetY);
+  state.sel = -1;
+  state.drag = { mode: 'new', x0: ix, y0: iy, cur: [ix, iy, ix, iy] };
+  renderBoxList();
+});
+
+cv.addEventListener('mousemove', (e) => {
+  if (!state.drag) {
+    // 光标反馈
+    const hit = state.img ? hitTest(e.offsetX, e.offsetY) : null;
+    if (spaceDown) cv.style.cursor = 'grab';
+    else if (hit && hit.mode === 'resize') {
+      const dir = { nw: 'nw', n: 'ns', ne: 'ne', e: 'ew', se: 'nw', s: 'ns', sw: 'ne', w: 'ew' }[hit.handle];
+      cv.style.cursor = dir + '-resize';
+    } else if (hit) cv.style.cursor = 'move';
+    else cv.style.cursor = 'crosshair';
+    return;
+  }
+
+  const d = state.drag;
+  if (d.mode === 'pan') {
+    state.tx = d.tx0 + (e.offsetX - d.sx);
+    state.ty = d.ty0 + (e.offsetY - d.sy);
+    draw();
+    return;
+  }
+  if (d.mode === 'new') {
+    const [ix, iy] = toImage(e.offsetX, e.offsetY);
+    d.cur = [Math.min(d.x0, ix), Math.min(d.y0, iy), Math.max(d.x0, ix), Math.max(d.y0, iy)];
+    draw();
+    return;
+  }
+  if (d.mode === 'move') {
+    const dx = (e.offsetX - d.sx) / state.scale;
+    const dy = (e.offsetY - d.sy) / state.scale;
+    const o = d.orig;
+    state.boxes[state.sel] = [o[0] + dx, o[1] + dy, o[2] + dx, o[3] + dy];
+    draw();
+    return;
+  }
+  if (d.mode === 'resize') {
+    const dx = (e.offsetX - d.sx) / state.scale;
+    const dy = (e.offsetY - d.sy) / state.scale;
+    const o = d.orig.slice();
+    const k = d.handle;
+    if (k.includes('w')) o[0] += dx;
+    if (k.includes('e')) o[2] += dx;
+    if (k.includes('n')) o[1] += dy;
+    if (k.includes('s')) o[3] += dy;
+    state.boxes[state.sel] = normBox(o);
+    draw();
+  }
+});
+
+cv.addEventListener('mouseup', (e) => {
+  if (!state.drag) return;
+  const d = state.drag;
+  state.drag = null;
+  cv.style.cursor = 'crosshair';
+
+  if (d.mode === 'new') {
+    const b = clampBox(normBox(d.cur));
+    if (b[2] - b[0] >= 8 && b[3] - b[1] >= 8) {
+      state.boxes.push(b);
+      state.sel = state.boxes.length - 1;
+      markDirty();
+    }
+  } else if (d.mode === 'move' || d.mode === 'resize') {
+    state.boxes[state.sel] = clampBox(state.boxes[state.sel]);
+    markDirty();
+  }
+  renderBoxList();
+  draw();
+});
+
+cv.addEventListener('wheel', (e) => {
+  if (!state.img) return;
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+  zoomAt(e.offsetX, e.offsetY, factor);
+}, { passive: false });
+
+function zoomAt(sx, sy, factor) {
+  const before = toImage(sx, sy);
+  state.scale = Math.min(Math.max(state.scale * factor, 0.05), 12);
+  const after = toImage(sx, sy);
+  state.tx += (after[0] - before[0]) * state.scale;
+  state.ty += (after[1] - before[1]) * state.scale;
+  updateZoomLabel();
+  draw();
+}
+
+/* ---------------- 几何工具 ---------------- */
+function normBox(b) {
+  return [Math.min(b[0], b[2]), Math.min(b[1], b[3]), Math.max(b[0], b[2]), Math.max(b[1], b[3])];
+}
+function clampBox(b) {
+  if (!state.img) return b;
+  const W = state.img.naturalWidth, H = state.img.naturalHeight;
+  const x1 = Math.max(0, Math.min(b[0], W)), y1 = Math.max(0, Math.min(b[1], H));
+  const x2 = Math.max(0, Math.min(b[2], W)), y2 = Math.max(0, Math.min(b[3], H));
+  return [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)];
+}
+
+/* ---------------- 文件列表 / 载入 ---------------- */
+async function loadImages() {
+  const res = await fetch(API + '/api/images');
+  state.images = await res.json();
+  renderFileList();
+  updateProgress();
+  if (state.images.length && state.idx < 0) selectImage(0);
+}
+
+function renderFileList() {
+  const el = $('filelist');
+  el.innerHTML = '';
+  state.images.forEach((im, i) => {
+    const d = document.createElement('div');
+    d.className = 'fitem' + (i === state.idx ? ' active' : '') + (im.n_boxes > 0 ? ' done' : '');
+    d.innerHTML = '<span class="dot"></span><span class="nm" title="' + im.name + '">' + im.name +
+      '</span><span class="cnt">' + (im.n_boxes > 0 ? im.n_boxes : '-') + '</span>';
+    d.onclick = () => selectImage(i);
+    el.appendChild(d);
+  });
+}
+
+function updateProgress() {
+  const done = state.images.filter((i) => i.n_boxes > 0).length;
+  $('s-progress').textContent = done + ' / ' + state.images.length;
+}
+
+async function selectImage(i) {
+  if (i < 0 || i >= state.images.length) return;
+  await flushSave();
+  state.idx = i;
+  state.sel = -1;
+  const im = state.images[i];
+  $('hint').style.display = 'none';
+
+  // 载入图片与标注（并行）
+  const [ann] = await Promise.all([
+    fetch(API + '/api/ann/' + encodeURIComponent(im.name)).then((r) => r.json()),
+    new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        state.img = img;
+        state.boxes = [];
+        resolve();
+      };
+      img.onerror = resolve;
+      img.src = API + '/api/img/' + encodeURIComponent(im.name) + '?t=' + Date.now();
+    }),
+  ]);
+
+  state.boxes = (ann.boxes || []).map((b) => b.slice());
+  fitView();
+  renderFileList();
+  renderBoxList();
+  draw();
+  setSaveState('saved');
+}
+
+/* ---------------- 框列表 ---------------- */
+function renderBoxList() {
+  const el = $('boxlist');
+  el.innerHTML = '';
+  $('s-boxhint').textContent = state.boxes.length + ' 个';
+  $('s-count').textContent = state.boxes.length;
+
+  state.boxes.forEach((b, i) => {
+    const d = document.createElement('div');
+    d.className = 'bitem' + (i === state.sel ? ' active' : '');
+    const w = Math.round(b[2] - b[0]), h = Math.round(b[3] - b[1]);
+    d.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="dim">' +
+      w + ' x ' + h + ' · y=' + Math.round(b[1]) + '</span>' +
+      '<button class="del" title="删除">&times;</button>';
+    d.onclick = (e) => {
+      if (e.target.classList.contains('del')) {
+        removeBox(i);
+        return;
+      }
+      state.sel = i;
+      renderBoxList();
+      draw();
+    };
+    d.onmouseenter = () => { state.hover = i; };
+    el.appendChild(d);
+  });
+}
+
+function removeBox(i) {
+  state.boxes.splice(i, 1);
+  if (state.sel >= state.boxes.length) state.sel = state.boxes.length - 1;
+  markDirty();
+  renderBoxList();
+  draw();
+}
+
+/* ---------------- 保存 ---------------- */
+function setSaveState(s) {
+  const el = $('s-save');
+  if (s === 'saved') { el.textContent = '已保存'; el.className = 'savestate saved'; }
+  else if (s === 'dirty') { el.textContent = '未保存'; el.className = 'savestate dirty'; }
+  else { el.textContent = '保存中'; el.className = 'savestate'; }
+}
+
+function markDirty() {
+  state.dirty = true;
+  setSaveState('dirty');
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(() => saveNow(), 500);
+}
+
+async function saveNow() {
+  if (!state.dirty || state.idx < 0) return;
+  const im = state.images[state.idx];
+  setSaveState('saving');
+  try {
+    await fetch(API + '/api/ann/' + encodeURIComponent(im.name), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        boxes: state.boxes,
+        w: state.img ? state.img.naturalWidth : im.w,
+        h: state.img ? state.img.naturalHeight : im.h,
+      }),
+    });
+    state.dirty = false;
+    im.n_boxes = state.boxes.length;
+    setSaveState('saved');
+    renderFileList();
+    updateProgress();
+  } catch (err) {
+    toast('保存失败：' + err.message, true);
+  }
+}
+
+async function flushSave() {
+  clearTimeout(state.saveTimer);
+  if (state.dirty) await saveNow();
+}
+
+/* ---------------- 预标注 ---------------- */
+async function runPrelabel(endpoint, btn, btnText, errPrefix) {
+  if (state.idx < 0) return;
+  const im = state.images[state.idx];
+  btn.disabled = true;
+  btn.textContent = '识别中...';
+  try {
+    const res = await fetch(API + endpoint + encodeURIComponent(im.name), { method: 'POST' });
+    const data = await res.json();
+    if (data.error) { toast(data.error, true); return; }
+    if (!data.boxes || !data.boxes.length) { toast('未识别到题目，请手动画框', true); return; }
+    if (state.boxes.length && !confirm('当前已有 ' + state.boxes.length + ' 个框，用预标注结果替换？')) return;
+    state.boxes = data.boxes.map((b) => b.slice());
+    state.sel = -1;
+    markDirty();
+    renderBoxList();
+    draw();
+    toast('已生成 ' + data.boxes.length + ' 个初始框，请修正');
+  } catch (err) {
+    toast(errPrefix + '：' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = btnText;
+  }
+}
+
+async function prelabelCurrent() {
+  runPrelabel('/api/prelabel/', $('btn-prelabel'), 'OCR 预标注本张', 'OCR 预标注失败');
+}
+
+async function modelPrelabelCurrent() {
+  runPrelabel('/api/model_prelabel/', $('btn-model-prelabel'), '模型预标注本张', '模型预标注失败');
+}
+
+async function runPrelabelAll(endpoint, body, btn, btnText) {
+  btn.disabled = true;
+  await flushSave();
+  try {
+    const res = await fetch(API + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+    });
+    const start = await res.json();
+    if (start.error || start.ok === false) {
+      toast(start.error || '启动失败', true);
+      btn.disabled = false;
+      return;
+    }
+    const poll = setInterval(async () => {
+      const s = await fetch(API + '/api/prelabel_status').then((r) => r.json());
+      btn.textContent = '预标注 ' + s.done + '/' + s.total;
+      if (!s.running) {
+        clearInterval(poll);
+        btn.disabled = false;
+        btn.textContent = btnText;
+        await loadImages();
+        if (state.idx >= 0) selectImage(state.idx);
+        toast('批量预标注完成' + (s.error ? '（部分失败: ' + s.error + '）' : ''));
+      }
+    }, 1200);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = btnText;
+    toast('批量预标注失败：' + err.message, true);
+  }
+}
+
+async function prelabelAll() {
+  runPrelabelAll('/api/prelabel_all', { mode: 'ocr' }, $('btn-prelabel-all'), '批量预标注');
+}
+
+async function modelPrelabelAll() {
+  runPrelabelAll('/api/prelabel_all', { mode: 'model' }, $('btn-model-prelabel-all'), '批量模型预标注');
+}
+
+/* ---------------- 旋转 ---------------- */
+async function rotateCurrent() {
+  if (state.idx < 0) return;
+  await flushSave();
+  const im = state.images[state.idx];
+  const btn = $('btn-rotate');
+  btn.disabled = true;
+  btn.textContent = '旋转中...';
+  try {
+    const res = await fetch(API + '/api/rotate/' + encodeURIComponent(im.name), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deg: 90 }),
+    });
+    const data = await res.json();
+    if (data.error) { toast(data.error, true); return; }
+    im.w = data.w; im.h = data.h;
+    await selectImage(state.idx);  // 重新载入旋转后的图与框
+    toast('已顺时针旋转 90°，标注框已同步');
+  } catch (err) {
+    toast('旋转失败：' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '旋转 90°';
+  }
+}
+
+/* ---------------- 导出 ---------------- */
+async function exportDataset() {
+  await flushSave();
+  const btn = $('btn-export');
+  btn.disabled = true;
+  btn.textContent = '导出中...';
+  try {
+    const data = await fetch(API + '/api/export', { method: 'POST' }).then((r) => r.json());
+    if (data.error) toast(data.error, true);
+    else toast('已导出：训练 ' + data.train + ' 张 / 验证 ' + data.val + ' 张 → ' + data.dir);
+  } catch (err) {
+    toast('导出失败：' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '导出数据集';
+  }
+}
+
+/* ---------------- 键盘 ---------------- */
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+  if (e.code === 'Space') { spaceDown = true; cv.style.cursor = 'grab'; e.preventDefault(); return; }
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault(); saveNow(); toast('已保存'); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+    e.preventDefault();
+    if (state.sel >= 0) {
+      const b = state.boxes[state.sel];
+      const off = 10;
+      state.boxes.splice(state.sel + 1, 0, [b[0], b[1] + off, b[2], b[3] + off]);
+      state.sel += 1;
+      markDirty(); renderBoxList(); draw();
+    }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey) return;
+
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (state.sel >= 0) { e.preventDefault(); removeBox(state.sel); }
+    return;
+  }
+  if (e.key === 'Escape') { state.sel = -1; renderBoxList(); draw(); return; }
+  if (e.key === 'a' || e.key === 'A' || e.key === 'PageUp') { selectImage(state.idx - 1); return; }
+  if (e.key === 'd' || e.key === 'D' || e.key === 'PageDown') { selectImage(state.idx + 1); return; }
+  if (e.key === '0') { fitView(); return; }
+  if (e.key === 'r' || e.key === 'R') { rotateCurrent(); return; }
+
+  if (e.key.startsWith('Arrow') && state.sel >= 0) {
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1;
+    const b = state.boxes[state.sel].slice();
+    if (e.key === 'ArrowLeft') { b[0] -= step; b[2] -= step; }
+    if (e.key === 'ArrowRight') { b[0] += step; b[2] += step; }
+    if (e.key === 'ArrowUp') { b[1] -= step; b[3] -= step; }
+    if (e.key === 'ArrowDown') { b[1] += step; b[3] += step; }
+    state.boxes[state.sel] = b;
+    markDirty(); draw();
+  }
+});
+
+document.addEventListener('keyup', (e) => {
+  if (e.code === 'Space') { spaceDown = false; cv.style.cursor = 'crosshair'; }
+});
+
+/* ---------------- 按钮绑定 ---------------- */
+$('btn-fit').onclick = fitView;
+$('btn-zoom-in').onclick = () => zoomAt(cv.clientWidth / 2, cv.clientHeight / 2, 1.2);
+$('btn-zoom-out').onclick = () => zoomAt(cv.clientWidth / 2, cv.clientHeight / 2, 1 / 1.2);
+$('btn-prelabel').onclick = prelabelCurrent;
+$('btn-model-prelabel').onclick = modelPrelabelCurrent;
+$('btn-rotate').onclick = rotateCurrent;
+$('btn-prelabel-all').onclick = prelabelAll;
+$('btn-model-prelabel-all').onclick = modelPrelabelAll;
+$('btn-export').onclick = exportDataset;
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('beforeunload', (e) => {
+  if (state.dirty) { saveNow(); e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------------- 启动 ---------------- */
+resizeCanvas();
+loadImages();
+</script>
+</body>
+</html>

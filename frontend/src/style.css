@@ -1,0 +1,158 @@
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --card2: #f8fafc;
+  --accent: #0891b2;
+  --accent-dim: rgba(8, 145, 178, 0.08);
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-dim: #64748b;
+  --good: #16a34a;
+  --mid: #ca8a04;
+  --bad: #dc2626;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  min-height: 100vh;
+}
+
+#app { padding: 24px; }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  background: linear-gradient(90deg, rgba(8, 145, 178, 0.1), transparent 60%), var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.app-header .logo {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: var(--accent-dim); border: 1px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: bold; color: var(--accent);
+}
+.app-header h1 { font-size: 20px; letter-spacing: 1px; }
+.app-header .sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.app-header .spacer { flex: 1; }
+.conn-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.conn-dot.ok { background: var(--good); }
+.conn-dot.bad { background: var(--bad); }
+.conn-dot.off { background: #cbd5e1; }
+
+.layout { display: grid; grid-template-columns: 420px 1fr; gap: 20px; align-items: start; }
+/* 学习档案页只有一块内容：占满整行，右侧不再留大片空白 */
+.layout-archive { grid-template-columns: 1fr; }
+/* 网格子项默认 min-width:auto 会被宽表格撑破，导致移动端横向滚动 */
+.layout-archive > * { min-width: 0; max-width: 100%; }
+@media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+/* 移动端适配 */
+@media (max-width: 720px) {
+  #app { padding: 12px; }
+  .app-header { flex-wrap: wrap; gap: 8px; padding: 12px 14px; margin-bottom: 12px; }
+  .app-header h1 { font-size: 16px; }
+  .app-header .sub { display: none; }
+  .layout { gap: 12px; }
+  .status-banner { padding: 10px 12px; font-size: 13px; }
+}
+
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.card-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+/* 拖拽区 */
+.dropzone {
+  border: 2px dashed var(--border); border-radius: 12px; padding: 22px;
+  text-align: center; color: var(--text-dim); cursor: pointer; transition: .15s;
+  margin-bottom: 16px;
+}
+.dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+
+/* 批次卡片 */
+.batch-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: var(--card2); }
+.batch-card .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.batch-card .name-input { font-weight: 600; }
+.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.thumb { position: relative; aspect-ratio: 1/1; border-radius: 8px; overflow: hidden; background: #fff; border: 1px solid var(--border); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .acts { position: absolute; top: 2px; right: 2px; display: flex; gap: 2px; }
+.thumb .acts button {
+  width: 20px; height: 20px; border: none; border-radius: 5px; background: rgba(15,23,42,.6);
+  color: #fff; font-size: 12px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.thumb .acts button:hover { background: rgba(15,23,42,.85); }
+.batch-tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+/* 统计 */
+.stats { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.stat { flex: 1; min-width: 110px; background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.stat .v { font-size: 24px; font-weight: 700; }
+.stat .l { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+/* 结果表 */
+.score-badge { display: inline-block; min-width: 46px; text-align: center; padding: 4px 10px; border-radius: 8px; font-weight: 700; color: #fff; }
+.s-good { background: var(--good); }
+.s-mid { background: var(--mid); }
+.s-bad { background: var(--bad); }
+.comment { font-size: 13px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+.recognized { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+.error-text { color: var(--bad); font-size: 13px; }
+.mini-grid { display: flex; gap: 4px; }
+.mini-grid img { width: 56px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+.mini-grid .more-n { display: flex; align-items: center; font-size: 12px; color: var(--text-dim); padding: 0 4px; }
+.bname { font-weight: 600; margin-bottom: 6px; }
+
+/* 批改标注视图 */
+.marks-modal .el-dialog__body { padding: 0; }
+.marks-page { border-bottom: 1px solid var(--border); padding: 16px; }
+.marks-caption { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+.marks-row { display: flex; gap: 16px; align-items: stretch; }
+.marks-photo { flex: 1 1 auto; min-width: 0; position: relative; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 0; line-height: 0; }
+.marks-photo img { width: 100%; height: auto; display: block; border-radius: 6px; }
+.marks-list { flex: 0 0 340px; max-width: 340px; display: flex; flex-direction: column; }
+@media (max-width: 720px) {
+  .marks-row { flex-direction: column; }
+  .marks-list { flex: 1 1 auto; max-width: none; }
+}
+.list-title { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; line-height: 1.5; }
+.show-good-toggle { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; cursor: pointer; color: var(--text); font-size: 12px; user-select: none; }
+.show-good-toggle input { accent-color: var(--primary, #409eff); cursor: pointer; }
+.mark-items { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; }
+.mark-item { display: flex; gap: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--card2); }
+.mark-item.error { border-left: 3px solid var(--bad); }
+.mark-item.good { border-left: 3px solid var(--good); }
+.mark-item .idx { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 22px; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.mark-item.error .idx { background: var(--bad); }
+.mark-item.good .idx { background: var(--good); }
+.mk-body { flex: 1; min-width: 0; }
+.mk-kind { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.mark-item.error .mk-kind { color: var(--bad); }
+.mark-item.good .mk-kind { color: var(--good); }
+.mk-text { font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+.mk-edit { width: 100%; min-height: 60px; border: 1px solid var(--accent); border-radius: 8px; padding: 6px; font-family: inherit; font-size: 13px; resize: vertical; }
+.ops { display: flex; gap: 6px; margin-top: 8px; }
+.ops button { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 3px 8px; font-size: 12px; cursor: pointer; color: var(--text); }
+.ops button:hover { border-color: var(--accent); color: var(--accent); }
+.ops button.del:hover { border-color: var(--bad); color: var(--bad); }
+.marks-empty, .marks-list-empty { color: var(--text-dim); font-size: 13px; padding: 20px; text-align: center; }
+
+/* 图片上的圈注（%定位，响应式） */
+.mark-box { position: absolute; border: 2px solid var(--bad); border-radius: 8px; cursor: move; box-sizing: border-box; background: rgba(220,38,38,.06); }
+.mark-box.good { border-color: var(--good); background: rgba(22,163,74,.06); }
+.mark-num { position: absolute; transform: translate(-50%, -50%); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.mark-num.good { background: var(--good); }
+
+.spinner { width: 18px; height: 18px; border: 3px solid var(--accent-dim); border-top-color: var(--accent); border-radius: 50%; display: inline-block; animation: spin .8s linear infinite; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.status-banner { display: flex; align-items: center; gap: 10px; background: var(--accent-dim); border: 1px solid var(--accent); color: var(--accent); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; font-size: 14px; }

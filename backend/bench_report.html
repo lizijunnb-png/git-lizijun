@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM 并发压测报告 · 2026-11-12 14:51</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#F6F8FB; color:#1F2937; font-family:'Segoe UI','Microsoft YaHei',sans-serif; padding:32px; }
+  h1 { font-size:22px; font-weight:600; color:#0F172A; letter-spacing:.3px; }
+  .sub { color:#6B7280; font-size:13px; margin:6px 0 28px; }
+  .sub b { color:#0891B2; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+  .card { background:#FFFFFF; border:1px solid #E5E9F0; border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04); }
+  .card-title { font-size:15px; font-weight:600; color:#0F172A; display:flex; align-items:center; gap:8px; }
+  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .url { font-size:12px; color:#6B7280; margin:6px 0 14px; font-family:Consolas,monospace; }
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .metric { background:#F1F5F9; border-radius:8px; padding:12px 8px; text-align:center; }
+  .mv { font-size:20px; font-weight:700; color:#0891B2; }
+  .mk { font-size:11px; color:#6B7280; margin-top:4px; }
+  .chart { width:100%; height:300px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th { text-align:left; color:#6B7280; font-weight:500; padding:8px 10px; border-bottom:1px solid #E5E9F0; }
+  td { padding:8px 10px; border-bottom:1px solid #F1F5F9; color:#1F2937; }
+  tr:hover td { background:#F8FAFC; }
+  .note { font-size:12px; color:#6B7280; margin-top:10px; line-height:1.6; }
+  @media (max-width:720px) { body { padding:16px; } .metrics { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+  <h1>LLM 服务并发压测报告</h1>
+  <div class="sub">测试时间 <b>2026-11-12 14:51</b> · 每档并发 8 个请求 × 最长 256 token · 并发档位 [1, 2, 4, 8] · 客户端从本机直连服务</div>
+  <div class="grid">
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:#0891B2"></span>qwen2.5-VL-32B · /model</div>
+          <div class="url">http://192.168.2.44:8001</div>
+          <div class="metrics">
+            <div class="metric"><div class="mv">3.8</div><div class="mk">单路 tok/s</div></div>
+            <div class="metric"><div class="mv">30.2</div><div class="mk">峰值吞吐 tok/s</div></div>
+            <div class="metric"><div class="mv">8</div><div class="mk">最佳并发档</div></div>
+            <div class="metric"><div class="mv">98%</div><div class="mk">最低吞吐效率</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:#7C3AED"></span>OmniEdu-9B · omniedu-9b</div>
+          <div class="url">http://192.168.2.44:8003</div>
+          <div class="metrics">
+            <div class="metric"><div class="mv">23.6</div><div class="mk">单路 tok/s</div></div>
+            <div class="metric"><div class="mv">179.9</div><div class="mk">峰值吞吐 tok/s</div></div>
+            <div class="metric"><div class="mv">8</div><div class="mk">最佳并发档</div></div>
+            <div class="metric"><div class="mv">95%</div><div class="mk">最低吞吐效率</div></div>
+          </div>
+        </div></div>
+  <div class="grid" style="margin-top:16px"><div class="card chart-card"><div class="card-title"><span class="dot" style="background:#0891B2"></span>qwen2.5-VL-32B · /model · 吞吐 / 延迟 / 效率</div><div id="chart0" class="chart"></div></div><script>drawChart("chart0", [{"w": 1, "tp": 3.8, "lat": 19.6, "eff": 100.0}, {"w": 2, "tp": 7.6, "lat": 19.6, "eff": 99.6}, {"w": 4, "tp": 15.3, "lat": 19.7, "eff": 99.8}, {"w": 8, "tp": 30.2, "lat": 19.8, "eff": 98.4}], "#0891B2");</script><div class="card chart-card"><div class="card-title"><span class="dot" style="background:#7C3AED"></span>OmniEdu-9B · omniedu-9b · 吞吐 / 延迟 / 效率</div><div id="chart1" class="chart"></div></div><script>drawChart("chart1", [{"w": 1, "tp": 23.6, "lat": 2.3, "eff": 100.0}, {"w": 2, "tp": 47.7, "lat": 2.3, "eff": 101.1}, {"w": 4, "tp": 93.2, "lat": 2.3, "eff": 98.8}, {"w": 8, "tp": 179.9, "lat": 2.4, "eff": 95.3}], "#7C3AED");</script></div>
+  <div class="grid" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:#0891B2"></span>qwen2.5-VL-32B · /model · 明细</div>
+          <table>
+            <tr><th>并发</th><th>吞吐 (tok/s)</th><th>平均延迟 (s)</th><th>最大延迟 (s)</th><th>生成 token</th><th>吞吐效率</th></tr>
+            <tr><td>1</td><td>3.8</td><td>19.6</td><td>19.6</td><td>600</td><td>100.0%</td></tr><tr><td>2</td><td>7.6</td><td>19.6</td><td>19.7</td><td>600</td><td>99.6%</td></tr><tr><td>4</td><td>15.3</td><td>19.7</td><td>19.8</td><td>602</td><td>99.8%</td></tr><tr><td>8</td><td>30.2</td><td>19.8</td><td>19.9</td><td>600</td><td>98.4%</td></tr>
+          </table>
+          <div class="note">吞吐效率 = 实测吞吐 ÷（单路速度 × 并发数），越接近 100% 说明并发扩容越线性。</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:#7C3AED"></span>OmniEdu-9B · omniedu-9b · 明细</div>
+          <table>
+            <tr><th>并发</th><th>吞吐 (tok/s)</th><th>平均延迟 (s)</th><th>最大延迟 (s)</th><th>生成 token</th><th>吞吐效率</th></tr>
+            <tr><td>1</td><td>23.6</td><td>2.3</td><td>2.3</td><td>440</td><td>100.0%</td></tr><tr><td>2</td><td>47.7</td><td>2.3</td><td>2.5</td><td>446</td><td>101.1%</td></tr><tr><td>4</td><td>93.2</td><td>2.3</td><td>2.4</td><td>440</td><td>98.8%</td></tr><tr><td>8</td><td>179.9</td><td>2.4</td><td>2.4</td><td>440</td><td>95.3%</td></tr>
+          </table>
+          <div class="note">吞吐效率 = 实测吞吐 ÷（单路速度 × 并发数），越接近 100% 说明并发扩容越线性。</div>
+        </div></div>
+<script>
+function drawChart(id, data, color) {
+  const el = document.getElementById(id);
+  if (!el || typeof echarts === 'undefined') return;
+  const c = echarts.init(el);
+  c.setOption({
+    backgroundColor: 'transparent',
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['吞吐 tok/s', '平均延迟 s', '吞吐效率 %'], textStyle: { color: '#6B7280', fontSize: 12 }, top: 0 },
+    grid: { left: 50, right: 20, top: 36, bottom: 28 },
+    xAxis: { type: 'category', data: data.map(d => d.w + ' 并发'), axisLine: { lineStyle: { color: '#CBD5E1' } }, axisLabel: { color: '#6B7280' } },
+    yAxis: [
+      { type: 'value', name: 'tok/s', nameTextStyle: { color: '#6B7280' }, axisLabel: { color: '#6B7280' }, splitLine: { lineStyle: { color: '#EEF2F6' } } },
+      { type: 'value', name: 's / %', nameTextStyle: { color: '#6B7280' }, axisLabel: { color: '#6B7280' }, splitLine: { show: false } }
+    ],
+    series: [
+      { name: '吞吐 tok/s', type: 'bar', barWidth: 26, itemStyle: { color: color, borderRadius: [4,4,0,0] }, data: data.map(d => d.tp) },
+      { name: '平均延迟 s', type: 'line', yAxisIndex: 1, itemStyle: { color: '#D97706' }, lineStyle: { width: 2 }, symbolSize: 6, data: data.map(d => d.lat) },
+      { name: '吞吐效率 %', type: 'line', yAxisIndex: 1, itemStyle: { color: '#059669' }, lineStyle: { width: 2, type: 'dashed' }, symbolSize: 6, data: data.map(d => d.eff) }
+    ]
+  });
+  window.addEventListener('resize', () => c.resize());
+}
+</script>
+</body>
+</html>
